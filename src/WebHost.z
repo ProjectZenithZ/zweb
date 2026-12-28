@@ -1,0 +1,147 @@
+package zweb;
+
+import { DomEvent, DomPatch, PlatformHost } from zreact;
+
+@library("zweb_wasm")
+export native Void zweb_dom_init_root();
+
+@library("zweb_wasm")
+export native Void zweb_dom_set_bg(String cssColor);
+
+@library("zweb_wasm")
+export native Void zweb_dom_create(Int nodeId, Int parentId, String tag);
+
+@library("zweb_wasm")
+export native Void zweb_dom_create_text(Int nodeId, Int parentId, String text);
+
+@library("zweb_wasm")
+export native Void zweb_dom_set_text(Int nodeId, String text);
+
+@library("zweb_wasm")
+export native Void zweb_dom_set_attr(Int nodeId, String key, String value);
+
+@library("zweb_wasm")
+export native Void zweb_dom_remove_attr(Int nodeId, String key);
+
+@library("zweb_wasm")
+export native Void zweb_dom_remove(Int nodeId);
+
+@library("zweb_wasm")
+export native Void zweb_dom_bind_event(Int nodeId, String eventName, Int handlerId);
+
+@library("zweb_wasm")
+export native Int zweb_dom_poll_event_target();
+
+@library("zweb_wasm")
+export native Int zweb_dom_last_event_kind();
+
+@library("zweb_wasm")
+export native Float zweb_dom_last_event_rel_x();
+
+@library("zweb_wasm")
+export native Float zweb_dom_last_event_rel_y();
+
+@library("zweb_wasm")
+export native Int zweb_dom_last_event_int_val();
+
+@library("zweb_wasm")
+export native Void zweb_io_open_file_picker(String accept);
+
+@library("zweb_wasm")
+export native Void zweb_io_download_bytes(String fileName, Int ptr, Int byteLen, String mimeType);
+
+@library("zweb_wasm")
+export native Void zweb_loop_sleep_ms(Int ms);
+
+@library("zweb_wasm")
+export native Void zweb_loop_log(String msg);
+
+/// Browser implementation of zreact.PlatformHost.
+export struct WebHost implements PlatformHost {
+	Void initRoot() {
+		zweb_dom_init_root();
+	}
+
+	Void setBodyBackground(String cssColor) {
+		zweb_dom_set_bg(cssColor);
+	}
+
+	Void applyPatches(DomPatch[] patches) {
+		for (DomPatch p in patches) {
+			if (p.op == "create") {
+				if (p.tag == "#text") {
+					zweb_dom_create_text(
+						nodeId: p.nodeId,
+						parentId: p.parentId,
+						text: "",
+					);
+				} else {
+					zweb_dom_create(
+						nodeId: p.nodeId,
+						parentId: p.parentId,
+						tag: p.tag,
+					);
+				}
+			} else if (p.op == "setText") {
+				zweb_dom_set_text(p.nodeId, p.value);
+			} else if (p.op == "setAttr") {
+				zweb_dom_set_attr(
+					nodeId: p.nodeId,
+					key: p.key,
+					value: p.value,
+				);
+			} else if (p.op == "removeAttr") {
+				zweb_dom_remove_attr(p.nodeId, p.key);
+			} else if (p.op == "remove") {
+				zweb_dom_remove(p.nodeId);
+			} else if (p.op == "bindEvent") {
+				zweb_dom_bind_event(
+					nodeId: p.nodeId,
+					eventName: p.key,
+					handlerId: p.nodeId,
+				);
+			}
+		}
+	}
+
+	DomEvent? pollEvent() {
+		Int targetId = zweb_dom_poll_event_target();
+		if (targetId < 0) {
+			return null;
+		}
+		Int kind = zweb_dom_last_event_kind();
+		String evType = kind == 1 ? "onInput" : "onClick";
+		Int iv = zweb_dom_last_event_int_val();
+		return DomEvent(
+			eventType: evType,
+			targetId: targetId,
+			value: "{iv}",
+			relX: zweb_dom_last_event_rel_x(),
+			relY: zweb_dom_last_event_rel_y(),
+		);
+	}
+
+	Void openFilePicker(String accept) {
+		zweb_io_open_file_picker(accept);
+	}
+
+	Void downloadBytes(String fileName, Int ptr, Int byteLen, String mimeType) {
+		zweb_io_download_bytes(
+			fileName: fileName,
+			ptr: ptr,
+			byteLen: byteLen,
+			mimeType: mimeType,
+		);
+	}
+
+	static Void sleepMs(Int ms) {
+		zweb_loop_sleep_ms(ms);
+	}
+
+	static Void log(String msg) {
+		zweb_loop_log(msg);
+	}
+
+	static Float lastRelX() => zweb_dom_last_event_rel_x();
+	static Float lastRelY() => zweb_dom_last_event_rel_y();
+}

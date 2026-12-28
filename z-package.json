@@ -1,0 +1,23 @@
+{
+  "name": "zweb",
+  "version": "0.1.0",
+  "src": "src",
+  "entry": "zweb",
+  "platforms": ["macos", "linux", "windows", "android", "wasm"],
+  "targets": {
+    "wasm": {
+      "cSources": ["native/wasm/zweb_wasm.c"],
+      "webInitJs": "native/wasm/zweb_init.js"
+    }
+  },
+  "dependencies": {
+    "std": "../zstd",
+    "zreact": "../zreact"
+  },
+  "commands": {
+    "check": {
+      "description": "Type-check zweb sources",
+      "exec": "z check z-package.json"
+    }
+  }
+}

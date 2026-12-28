@@ -1,0 +1,116 @@
+#include <stdint.h>
+#include <stdio.h>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+
+void zweb_dom_init_root(void) { EM_ASM({ if (window.__zwebCore) window.__zwebCore.initRoot(); }); }
+void zweb_dom_set_bg(const char *c) { EM_ASM({ document.body.style.background = UTF8ToString($0); }, c); }
+void zweb_dom_create(int64_t id, int64_t p, const char *t) {
+    EM_ASM({ if (window.__zwebCore) window.__zwebCore.create($0, $1, UTF8ToString($2)); }, (int)id, (int)p, t);
+}
+void zweb_dom_create_text(int64_t id, int64_t p, const char *t) {
+    EM_ASM({ if (window.__zwebCore) window.__zwebCore.createText($0, $1, UTF8ToString($2)); }, (int)id, (int)p, t);
+}
+void zweb_dom_set_text(int64_t id, const char *t) {
+    EM_ASM({ if (window.__zwebCore) window.__zwebCore.setText($0, UTF8ToString($1)); }, (int)id, t);
+}
+void zweb_dom_set_attr(int64_t id, const char *k, const char *v) {
+    EM_ASM({ if (window.__zwebCore) window.__zwebCore.setAttr($0, UTF8ToString($1), UTF8ToString($2)); }, (int)id, k, v);
+}
+void zweb_dom_remove_attr(int64_t id, const char *k) {
+    EM_ASM({ if (window.__zwebCore) window.__zwebCore.removeAttr($0, UTF8ToString($1)); }, (int)id, k);
+}
+void zweb_dom_remove(int64_t id) {
+    EM_ASM({ if (window.__zwebCore) window.__zwebCore.remove($0); }, (int)id);
+}
+void zweb_dom_bind_event(int64_t id, const char *ev, int64_t hid) {
+    EM_ASM({ if (window.__zwebCore) window.__zwebCore.bindEvent($0, UTF8ToString($1), $2); }, (int)id, ev, (int)hid);
+}
+int64_t zweb_dom_poll_event_target(void) {
+    return (int64_t)EM_ASM_INT({ return window.__zwebCore ? window.__zwebCore.pollEventTarget() : -1; });
+}
+int64_t zweb_dom_last_event_kind(void) {
+    return (int64_t)EM_ASM_INT({ return window.__zwebCore ? window.__zwebCore.lastEv.kind : 0; });
+}
+double zweb_dom_last_event_rel_x(void) {
+    return EM_ASM_DOUBLE({ return window.__zwebCore ? window.__zwebCore.lastEv.relX : 0; });
+}
+double zweb_dom_last_event_rel_y(void) {
+    return EM_ASM_DOUBLE({ return window.__zwebCore ? window.__zwebCore.lastEv.relY : 0; });
+}
+int64_t zweb_dom_last_event_int_val(void) {
+    return (int64_t)EM_ASM_INT({ return window.__zwebCore ? window.__zwebCore.lastEv.intVal : 0; });
+}
+void zweb_io_open_file_picker(const char *accept) {
+    EM_ASM({ if (window.__zwebCore) window.__zwebCore.openFilePicker(UTF8ToString($0)); }, accept);
+}
+void zweb_io_download_bytes(const char *name, int64_t ptr, int64_t len, const char *mime) {
+    EM_ASM({
+        if (window.__zwebCore) window.__zwebCore.downloadBytes(UTF8ToString($0), $1, $2, UTF8ToString($3));
+    }, name, (int)ptr, (int)len, mime);
+}
+void zweb_loop_sleep_ms(int64_t ms) { emscripten_sleep((unsigned int)(ms < 0 ? 0 : ms)); }
+void zweb_loop_log(const char *msg) { EM_ASM({ console.log("[zweb]", UTF8ToString($0)); }, msg); }
+
+int64_t zweb_c2d_begin(const char *sel) {
+    return (int64_t)EM_ASM_INT({ return window.__zwebC2d ? window.__zwebC2d.begin(UTF8ToString($0)) : 0; }, sel);
+}
+double zweb_c2d_width(void) { return EM_ASM_DOUBLE({ return window.__zwebC2d ? window.__zwebC2d.w : 0; }); }
+double zweb_c2d_height(void) { return EM_ASM_DOUBLE({ return window.__zwebC2d ? window.__zwebC2d.h : 0; }); }
+void zweb_c2d_clear(void) { EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.clear(); }); }
+void zweb_c2d_set_fill(const char *c) { EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.setFill(UTF8ToString($0)); }, c); }
+void zweb_c2d_fill_rect(double x, double y, double w, double h) {
+    EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.fillRect($0, $1, $2, $3); }, x, y, w, h);
+}
+void zweb_c2d_set_stroke(const char *c) { EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.setStroke(UTF8ToString($0)); }, c); }
+void zweb_c2d_set_line_width(double w) { EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.setLineWidth($0); }, w); }
+void zweb_c2d_stroke_line(double x1, double y1, double x2, double y2) {
+    EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.strokeLine($0, $1, $2, $3); }, x1, y1, x2, y2);
+}
+void zweb_c2d_end(void) { EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.end(); }); }
+
+void zweb_cache_fetch_to_fs(const char *url, const char *cacheName, const char *fsPath) {
+    EM_ASM({
+        if (window.__zwebCache) window.__zwebCache.fetchToFs(UTF8ToString($0), UTF8ToString($1), UTF8ToString($2));
+    }, url, cacheName, fsPath);
+}
+int64_t zweb_cache_poll_progress(void) {
+    return (int64_t)EM_ASM_INT({ return window.__zwebCache ? window.__zwebCache.pct : -1; });
+}
+int64_t zweb_cache_is_ready(void) {
+    return (int64_t)EM_ASM_INT({ return (window.__zwebCache && window.__zwebCache.ready) ? 1 : 0; });
+}
+#else
+void zweb_dom_init_root(void) {}
+void zweb_dom_set_bg(const char *c) { (void)c; }
+void zweb_dom_create(int64_t a, int64_t b, const char *c) { (void)a; (void)b; (void)c; }
+void zweb_dom_create_text(int64_t a, int64_t b, const char *c) { (void)a; (void)b; (void)c; }
+void zweb_dom_set_text(int64_t a, const char *b) { (void)a; (void)b; }
+void zweb_dom_set_attr(int64_t a, const char *b, const char *c) { (void)a; (void)b; (void)c; }
+void zweb_dom_remove_attr(int64_t a, const char *b) { (void)a; (void)b; }
+void zweb_dom_remove(int64_t a) { (void)a; }
+void zweb_dom_bind_event(int64_t a, const char *b, int64_t c) { (void)a; (void)b; (void)c; }
+int64_t zweb_dom_poll_event_target(void) { return -1; }
+int64_t zweb_dom_last_event_kind(void) { return 0; }
+double zweb_dom_last_event_rel_x(void) { return 0.0; }
+double zweb_dom_last_event_rel_y(void) { return 0.0; }
+int64_t zweb_dom_last_event_int_val(void) { return 0; }
+void zweb_io_open_file_picker(const char *a) { (void)a; }
+void zweb_io_download_bytes(const char *a, int64_t b, int64_t c, const char *d) { (void)a; (void)b; (void)c; (void)d; }
+void zweb_loop_sleep_ms(int64_t ms) { (void)ms; }
+void zweb_loop_log(const char *msg) { if (msg) printf("[zweb] %s\n", msg); }
+int64_t zweb_c2d_begin(const char *s) { (void)s; return 0; }
+double zweb_c2d_width(void) { return 0.0; }
+double zweb_c2d_height(void) { return 0.0; }
+void zweb_c2d_clear(void) {}
+void zweb_c2d_set_fill(const char *c) { (void)c; }
+void zweb_c2d_fill_rect(double a, double b, double c, double d) { (void)a; (void)b; (void)c; (void)d; }
+void zweb_c2d_set_stroke(const char *c) { (void)c; }
+void zweb_c2d_set_line_width(double w) { (void)w; }
+void zweb_c2d_stroke_line(double a, double b, double c, double d) { (void)a; (void)b; (void)c; (void)d; }
+void zweb_c2d_end(void) {}
+void zweb_cache_fetch_to_fs(const char *a, const char *b, const char *c) { (void)a; (void)b; (void)c; }
+int64_t zweb_cache_poll_progress(void) { return -1; }
+int64_t zweb_cache_is_ready(void) { return 1; }
+#endif

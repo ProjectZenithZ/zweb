@@ -1,0 +1,57 @@
+package zweb;
+
+@library("zweb_wasm")
+export native Int zweb_c2d_begin(String selector);
+
+@library("zweb_wasm")
+export native Float zweb_c2d_width();
+
+@library("zweb_wasm")
+export native Float zweb_c2d_height();
+
+@library("zweb_wasm")
+export native Void zweb_c2d_clear();
+
+@library("zweb_wasm")
+export native Void zweb_c2d_set_fill(String cssColor);
+
+@library("zweb_wasm")
+export native Void zweb_c2d_fill_rect(Float x, Float y, Float w, Float h);
+
+@library("zweb_wasm")
+export native Void zweb_c2d_set_stroke(String cssColor);
+
+@library("zweb_wasm")
+export native Void zweb_c2d_set_line_width(Float w);
+
+@library("zweb_wasm")
+export native Void zweb_c2d_stroke_line(Float x1, Float y1, Float x2, Float y2);
+
+@library("zweb_wasm")
+export native Void zweb_c2d_end();
+
+/// Immediate-mode HTML5 Canvas 2D drawing API for pure-Z web apps.
+export struct Canvas2d {
+	static Boolean begin(String selector) => zweb_c2d_begin(selector) != 0;
+	static Float width() => zweb_c2d_width();
+	static Float height() => zweb_c2d_height();
+	static Void clear() { zweb_c2d_clear(); }
+	static Void setFill(String cssColor) { zweb_c2d_set_fill(cssColor); }
+	static Void fillRect(Float x, Float y, Float w, Float h) { zweb_c2d_fill_rect(
+			x: x,
+			y: y,
+			w: w,
+			h: h,
+		);
+	}
+	static Void setStroke(String cssColor) { zweb_c2d_set_stroke(cssColor); }
+	static Void setLineWidth(Float w) { zweb_c2d_set_line_width(w); }
+	static Void strokeLine(Float x1, Float y1, Float x2, Float y2) { zweb_c2d_stroke_line(
+			x1: x1,
+			y1: y1,
+			x2: x2,
+			y2: y2,
+		);
+	}
+	static Void end() { zweb_c2d_end(); }
+}

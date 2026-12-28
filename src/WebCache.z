@@ -1,0 +1,25 @@
+package zweb;
+
+@library("zweb_wasm")
+export native Void zweb_cache_fetch_to_fs(String url, String cacheName, String fsPath);
+
+@library("zweb_wasm")
+export native Int zweb_cache_poll_progress();
+
+@library("zweb_wasm")
+export native Int zweb_cache_is_ready();
+
+/// Browser Cache API asset fetcher that mounts downloaded files into Emscripten FS.
+export struct WebCache {
+	static Void fetchToFs(String url, String cacheName, String fsPath) {
+		zweb_cache_fetch_to_fs(
+			url: url,
+			cacheName: cacheName,
+			fsPath: fsPath,
+		);
+	}
+
+	static Int pollProgress() => zweb_cache_poll_progress();
+
+	static Boolean isReady() => zweb_cache_is_ready() != 0;
+}
