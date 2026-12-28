@@ -9,6 +9,9 @@ export native Void zweb_dom_init_root();
 export native Void zweb_dom_set_bg(String cssColor);
 
 @library("zweb_wasm")
+export native Void zweb_dom_set_title(String title);
+
+@library("zweb_wasm")
 export native Void zweb_dom_create(Int nodeId, Int parentId, String tag);
 
 @library("zweb_wasm")
@@ -64,6 +67,10 @@ export struct WebHost implements PlatformHost {
 
 	Void setBodyBackground(String cssColor) {
 		zweb_dom_set_bg(cssColor);
+	}
+
+	static Void setTitle(String title) {
+		zweb_dom_set_title(title);
 	}
 
 	Void applyPatches(DomPatch[] patches) {

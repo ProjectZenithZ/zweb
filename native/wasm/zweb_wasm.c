@@ -6,6 +6,7 @@
 
 void zweb_dom_init_root(void) { EM_ASM({ if (window.__zwebCore) window.__zwebCore.initRoot(); }); }
 void zweb_dom_set_bg(const char *c) { EM_ASM({ document.body.style.background = UTF8ToString($0); }, c); }
+void zweb_dom_set_title(const char *t) { EM_ASM({ document.title = UTF8ToString($0); }, t); }
 void zweb_dom_create(int64_t id, int64_t p, const char *t) {
     EM_ASM({ if (window.__zwebCore) window.__zwebCore.create($0, $1, UTF8ToString($2)); }, (int)id, (int)p, t);
 }
@@ -84,6 +85,7 @@ int64_t zweb_cache_is_ready(void) {
 #else
 void zweb_dom_init_root(void) {}
 void zweb_dom_set_bg(const char *c) { (void)c; }
+void zweb_dom_set_title(const char *t) { (void)t; }
 void zweb_dom_create(int64_t a, int64_t b, const char *c) { (void)a; (void)b; (void)c; }
 void zweb_dom_create_text(int64_t a, int64_t b, const char *c) { (void)a; (void)b; (void)c; }
 void zweb_dom_set_text(int64_t a, const char *b) { (void)a; (void)b; }

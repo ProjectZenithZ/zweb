@@ -19,6 +19,10 @@
         nodes.set(0, root);
       },
       create(nodeId, parentId, tag) {
+        if (tag === 'title') {
+          nodes.set(nodeId, { __isTitle: true });
+          return;
+        }
         const svgTags = { svg: 1, path: 1, rect: 1, circle: 1, line: 1, polyline: 1, polygon: 1, g: 1 };
         const el = svgTags[tag]
           ? document.createElementNS('http://www.w3.org/2000/svg', tag)
@@ -27,13 +31,24 @@
         (nodes.get(parentId) || nodes.get(0)).appendChild(el);
       },
       createText(nodeId, parentId, text) {
+        const parent = nodes.get(parentId);
+        if (parent && parent.__isTitle) {
+          nodes.set(nodeId, { __isTitleText: true });
+          if (text) document.title = text;
+          return;
+        }
         const el = document.createTextNode(text);
         nodes.set(nodeId, el);
-        (nodes.get(parentId) || nodes.get(0)).appendChild(el);
+        (parent || nodes.get(0)).appendChild(el);
       },
       setText(nodeId, text) {
         const el = nodes.get(nodeId);
-        if (el) el.textContent = text;
+        if (!el) return;
+        if (el.__isTitleText) {
+          document.title = text;
+          return;
+        }
+        el.textContent = text;
       },
       setAttr(nodeId, key, value) {
         const el = nodes.get(nodeId);
