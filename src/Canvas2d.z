@@ -30,6 +30,9 @@ export native Void zweb_c2d_stroke_line(Float x1, Float y1, Float x2, Float y2);
 @library("zweb_wasm")
 export native Void zweb_c2d_end();
 
+@library("zweb_wasm")
+export native Float zweb_now_ms();
+
 /// Immediate-mode HTML5 Canvas 2D drawing API for pure-Z web apps.
 export struct Canvas2d {
 	static Boolean begin(String selector) => zweb_c2d_begin(selector) != 0;
@@ -54,4 +57,6 @@ export struct Canvas2d {
 		);
 	}
 	static Void end() { zweb_c2d_end(); }
+
+	static Float nowMs() => zweb_now_ms();
 }

@@ -70,6 +70,7 @@ void zweb_c2d_stroke_line(double x1, double y1, double x2, double y2) {
     EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.strokeLine($0, $1, $2, $3); }, x1, y1, x2, y2);
 }
 void zweb_c2d_end(void) { EM_ASM({ if (window.__zwebC2d) window.__zwebC2d.end(); }); }
+double zweb_now_ms(void) { return EM_ASM_DOUBLE({ return performance.now(); }); }
 
 void zweb_cache_fetch_to_fs(const char *url, const char *cacheName, const char *fsPath) {
     EM_ASM({
@@ -112,6 +113,7 @@ void zweb_c2d_set_stroke(const char *c) { (void)c; }
 void zweb_c2d_set_line_width(double w) { (void)w; }
 void zweb_c2d_stroke_line(double a, double b, double c, double d) { (void)a; (void)b; (void)c; (void)d; }
 void zweb_c2d_end(void) {}
+double zweb_now_ms(void) { return 0.0; }
 void zweb_cache_fetch_to_fs(const char *a, const char *b, const char *c) { (void)a; (void)b; (void)c; }
 int64_t zweb_cache_poll_progress(void) { return -1; }
 int64_t zweb_cache_is_ready(void) { return 1; }
