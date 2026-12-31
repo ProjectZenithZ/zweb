@@ -75,6 +75,18 @@ export native Void zweb_copy_text(String text);
 export native Void zweb_open_url(String url);
 
 @library("zweb_wasm")
+export native Void zweb_ui_push(Int kind, String val, String extra);
+
+@library("zweb_wasm")
+export native Int zweb_ui_poll_kind();
+
+@library("zweb_wasm")
+export native String zweb_ui_last_val();
+
+@library("zweb_wasm")
+export native String zweb_ui_last_extra();
+
+@library("zweb_wasm")
 export native String zweb_fetch_poll();
 
 /// Browser implementation of zreact.PlatformHost.
@@ -106,6 +118,14 @@ export struct WebHost implements PlatformHost {
 	static Void openUrl(String url) {
 		zweb_open_url(url);
 	}
+
+	static Void uiPush(Int kind, String val, String extra = "") {
+		zweb_ui_push(kind, val, extra);
+	}
+
+	static Int uiPollKind() => zweb_ui_poll_kind();
+	static String uiLastVal() => zweb_ui_last_val();
+	static String uiLastExtra() => zweb_ui_last_extra();
 
 	static String fetchPoll() => zweb_fetch_poll();
 

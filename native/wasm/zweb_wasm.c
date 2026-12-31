@@ -110,6 +110,37 @@ void zweb_copy_text(const char *text) {
 void zweb_open_url(const char *url) {
     EM_ASM({ window.open(UTF8ToString($0), '_blank', 'noopener,noreferrer'); }, url);
 }
+void zweb_ui_push(int64_t kind, const char *val, const char *extra) {
+    EM_ASM({
+        window.__zwebUiQ = window.__zwebUiQ || [];
+        window.__zwebUiQ.push({ k: $0, v: UTF8ToString($1), e: UTF8ToString($2) });
+    }, (int)kind, val, extra);
+}
+int64_t zweb_ui_poll_kind(void) {
+    return (int64_t)EM_ASM_INT({
+        if (!window.__zwebUiQ || window.__zwebUiQ.length === 0) return 0;
+        window.__zwebUiLast = window.__zwebUiQ.shift();
+        return window.__zwebUiLast.k || 0;
+    });
+}
+static char zweb_ui_vbuf[4096];
+static char zweb_ui_ebuf[4096];
+const char *zweb_ui_last_val(void) {
+    int ok = EM_ASM_INT({
+        if (!window.__zwebUiLast || !window.__zwebUiLast.v) return 0;
+        stringToUTF8(window.__zwebUiLast.v, $0, $1);
+        return 1;
+    }, zweb_ui_vbuf, (int)sizeof(zweb_ui_vbuf));
+    return ok ? zweb_ui_vbuf : "";
+}
+const char *zweb_ui_last_extra(void) {
+    int ok = EM_ASM_INT({
+        if (!window.__zwebUiLast || !window.__zwebUiLast.e) return 0;
+        stringToUTF8(window.__zwebUiLast.e, $0, $1);
+        return 1;
+    }, zweb_ui_ebuf, (int)sizeof(zweb_ui_ebuf));
+    return ok ? zweb_ui_ebuf : "";
+}
 static char zweb_fetch_buf[262144];
 const char *zweb_fetch_poll(void) {
     int ready = EM_ASM_INT({
