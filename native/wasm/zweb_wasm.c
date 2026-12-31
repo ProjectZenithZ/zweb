@@ -86,14 +86,17 @@ int64_t zweb_cache_is_ready(void) {
 void zweb_fetch_start(const char *url) {
     EM_ASM({ if (window.__zwebFetch) window.__zwebFetch.start(UTF8ToString($0)); }, url);
 }
+static char zweb_fetch_buf[262144];
 const char *zweb_fetch_poll(void) {
-    return (const char *)EM_ASM_PTR({
-        if (!window.__zwebFetch || !window.__zwebFetch.ready) return stringToNewUTF8("");
+    int ready = EM_ASM_INT({
+        if (!window.__zwebFetch || !window.__zwebFetch.ready) return 0;
         var text = window.__zwebFetch.text || "";
         window.__zwebFetch.ready = false;
         window.__zwebFetch.text = "";
-        return stringToNewUTF8(text);
-    });
+        stringToUTF8(text, $0, $1);
+        return 1;
+    }, zweb_fetch_buf, (int)sizeof(zweb_fetch_buf));
+    return ready ? zweb_fetch_buf : "";
 }
 #else
 void zweb_dom_init_root(void) {}
