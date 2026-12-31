@@ -276,4 +276,27 @@
         }
       },
     };
+    window.__zwebRoute = {
+      dirty: false,
+      pathname() { return window.location.pathname || '/'; },
+      search() { return window.location.search || ''; },
+      push(url) {
+        if (window.location.pathname + window.location.search !== url) {
+          window.history.pushState(null, '', url);
+        }
+      },
+      replace(url) {
+        if (window.location.pathname + window.location.search !== url) {
+          window.history.replaceState(null, '', url);
+        }
+      },
+      pollDirty() {
+        if (!this.dirty) return 0;
+        this.dirty = false;
+        return 1;
+      },
+    };
+    window.addEventListener('popstate', () => {
+      window.__zwebRoute.dirty = true;
+    });
   })();

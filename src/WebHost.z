@@ -87,6 +87,21 @@ export native String zweb_ui_last_val();
 export native String zweb_ui_last_extra();
 
 @library("zweb_wasm")
+export native String zweb_route_pathname();
+
+@library("zweb_wasm")
+export native String zweb_route_search();
+
+@library("zweb_wasm")
+export native Void zweb_route_push(String url);
+
+@library("zweb_wasm")
+export native Void zweb_route_replace(String url);
+
+@library("zweb_wasm")
+export native Int zweb_route_poll_changed();
+
+@library("zweb_wasm")
 export native String zweb_fetch_poll();
 
 /// Browser implementation of zreact.PlatformHost.
@@ -126,6 +141,12 @@ export struct WebHost implements PlatformHost {
 	static Int uiPollKind() => zweb_ui_poll_kind();
 	static String uiLastVal() => zweb_ui_last_val();
 	static String uiLastExtra() => zweb_ui_last_extra();
+
+	static String pathname() => zweb_route_pathname();
+	static String search() => zweb_route_search();
+	static Void pushPath(String url) { zweb_route_push(url); }
+	static Void replacePath(String url) { zweb_route_replace(url); }
+	static Bool pollRouteChanged() => zweb_route_poll_changed() != 0;
 
 	static String fetchPoll() => zweb_fetch_poll();
 

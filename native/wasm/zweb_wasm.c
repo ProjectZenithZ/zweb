@@ -141,6 +141,33 @@ const char *zweb_ui_last_extra(void) {
     }, zweb_ui_ebuf, (int)sizeof(zweb_ui_ebuf));
     return ok ? zweb_ui_ebuf : "";
 }
+static char zweb_path_buf[4096];
+static char zweb_search_buf[4096];
+const char *zweb_route_pathname(void) {
+    int ok = EM_ASM_INT({
+        var p = window.__zwebRoute ? window.__zwebRoute.pathname() : "/";
+        stringToUTF8(p, $0, $1);
+        return 1;
+    }, zweb_path_buf, (int)sizeof(zweb_path_buf));
+    return ok ? zweb_path_buf : "/";
+}
+const char *zweb_route_search(void) {
+    int ok = EM_ASM_INT({
+        var s = window.__zwebRoute ? window.__zwebRoute.search() : "";
+        stringToUTF8(s, $0, $1);
+        return 1;
+    }, zweb_search_buf, (int)sizeof(zweb_search_buf));
+    return ok ? zweb_search_buf : "";
+}
+void zweb_route_push(const char *url) {
+    EM_ASM({ if (window.__zwebRoute) window.__zwebRoute.push(UTF8ToString($0)); }, url);
+}
+void zweb_route_replace(const char *url) {
+    EM_ASM({ if (window.__zwebRoute) window.__zwebRoute.replace(UTF8ToString($0)); }, url);
+}
+int64_t zweb_route_poll_changed(void) {
+    return (int64_t)EM_ASM_INT({ return window.__zwebRoute ? window.__zwebRoute.pollDirty() : 0; });
+}
 static char zweb_fetch_buf[262144];
 const char *zweb_fetch_poll(void) {
     int ready = EM_ASM_INT({
