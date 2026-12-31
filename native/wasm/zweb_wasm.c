@@ -86,13 +86,26 @@ int64_t zweb_cache_is_ready(void) {
 void zweb_fetch_start(const char *url) {
     EM_ASM({ if (window.__zwebFetch) window.__zwebFetch.start(UTF8ToString($0)); }, url);
 }
+void zweb_fetch_request(const char *tag, const char *url, const char *method, const char *auth, const char *body) {
+    EM_ASM({
+        if (window.__zwebFetch) {
+            window.__zwebFetch.request(UTF8ToString($0), UTF8ToString($1), UTF8ToString($2), UTF8ToString($3), UTF8ToString($4));
+        }
+    }, tag, url, method, auth, body);
+}
+void zweb_copy_text(const char *text) {
+    EM_ASM({
+        if (navigator.clipboard) navigator.clipboard.writeText(UTF8ToString($0)).catch(function(){});
+    }, text);
+}
+void zweb_open_url(const char *url) {
+    EM_ASM({ window.open(UTF8ToString($0), '_blank', 'noopener,noreferrer'); }, url);
+}
 static char zweb_fetch_buf[262144];
 const char *zweb_fetch_poll(void) {
     int ready = EM_ASM_INT({
-        if (!window.__zwebFetch || !window.__zwebFetch.ready) return 0;
-        var text = window.__zwebFetch.text || "";
-        window.__zwebFetch.ready = false;
-        window.__zwebFetch.text = "";
+        if (!window.__zwebFetch || !window.__zwebFetch.queue || window.__zwebFetch.queue.length === 0) return 0;
+        var text = window.__zwebFetch.queue.shift() || "";
         stringToUTF8(text, $0, $1);
         return 1;
     }, zweb_fetch_buf, (int)sizeof(zweb_fetch_buf));

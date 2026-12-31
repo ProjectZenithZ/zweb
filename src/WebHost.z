@@ -63,6 +63,15 @@ export native Void zweb_loop_log(String msg);
 export native Void zweb_fetch_start(String url);
 
 @library("zweb_wasm")
+export native Void zweb_fetch_request(String tag, String url, String method, String auth, String body);
+
+@library("zweb_wasm")
+export native Void zweb_copy_text(String text);
+
+@library("zweb_wasm")
+export native Void zweb_open_url(String url);
+
+@library("zweb_wasm")
 export native String zweb_fetch_poll();
 
 /// Browser implementation of zreact.PlatformHost.
@@ -81,6 +90,18 @@ export struct WebHost implements PlatformHost {
 
 	static Void fetchStart(String url) {
 		zweb_fetch_start(url);
+	}
+
+	static Void fetchRequest(String tag, String url, String method, String auth, String body) {
+		zweb_fetch_request(tag, url, method, auth, body);
+	}
+
+	static Void copyText(String text) {
+		zweb_copy_text(text);
+	}
+
+	static Void openUrl(String url) {
+		zweb_open_url(url);
 	}
 
 	static String fetchPoll() => zweb_fetch_poll();

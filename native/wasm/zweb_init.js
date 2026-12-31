@@ -255,17 +255,21 @@
       },
     };
     window.__zwebFetch = {
-      ready: false,
-      text: '',
+      queue: [],
       async start(url) {
-        this.ready = false;
-        this.text = '';
+        return this.request('', url, 'GET', '', '');
+      },
+      async request(tag, url, method, auth, body) {
         try {
-          const resp = await fetch(url);
-          if (resp.ok) {
-            this.text = await resp.text();
-            this.ready = true;
+          const opts = { method: method || 'GET', headers: {} };
+          if (auth) opts.headers['Authorization'] = auth;
+          if (body) {
+            opts.headers['Content-Type'] = 'application/json';
+            opts.body = body;
           }
+          const resp = await fetch(url, opts);
+          const text = await resp.text();
+          this.queue.push(tag ? (tag + '\n' + text) : text);
         } catch (err) {
           console.error('[zweb] Fetch error:', err);
         }
