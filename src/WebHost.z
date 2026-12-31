@@ -58,7 +58,11 @@ export native Void zweb_loop_sleep_ms(Int ms);
 
 @library("zweb_wasm")
 export native Void zweb_loop_log(String msg);
+
+@library("zweb_wasm")
 export native Void zweb_fetch_start(String url);
+
+@library("zweb_wasm")
 export native String zweb_fetch_poll();
 
 /// Browser implementation of zreact.PlatformHost.
