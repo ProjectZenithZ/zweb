@@ -254,4 +254,21 @@
         }
       },
     };
+    window.__zwebFetch = {
+      ready: false,
+      text: '',
+      async start(url) {
+        this.ready = false;
+        this.text = '';
+        try {
+          const resp = await fetch(url);
+          if (resp.ok) {
+            this.text = await resp.text();
+            this.ready = true;
+          }
+        } catch (err) {
+          console.error('[zweb] Fetch error:', err);
+        }
+      },
+    };
   })();

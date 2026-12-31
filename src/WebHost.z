@@ -58,6 +58,8 @@ export native Void zweb_loop_sleep_ms(Int ms);
 
 @library("zweb_wasm")
 export native Void zweb_loop_log(String msg);
+export native Void zweb_fetch_start(String url);
+export native String zweb_fetch_poll();
 
 /// Browser implementation of zreact.PlatformHost.
 export struct WebHost implements PlatformHost {
@@ -72,6 +74,12 @@ export struct WebHost implements PlatformHost {
 	static Void setTitle(String title) {
 		zweb_dom_set_title(title);
 	}
+
+	static Void fetchStart(String url) {
+		zweb_fetch_start(url);
+	}
+
+	static String fetchPoll() => zweb_fetch_poll();
 
 	Void applyPatches(DomPatch[] patches) {
 		for (DomPatch p in patches) {
