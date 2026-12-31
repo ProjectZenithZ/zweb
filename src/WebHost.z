@@ -48,6 +48,9 @@ export native Float zweb_dom_last_event_rel_y();
 export native Int zweb_dom_last_event_int_val();
 
 @library("zweb_wasm")
+export native String zweb_dom_last_event_str_val();
+
+@library("zweb_wasm")
 export native Void zweb_io_open_file_picker(String accept);
 
 @library("zweb_wasm")
@@ -151,11 +154,13 @@ export struct WebHost implements PlatformHost {
 		}
 		Int kind = zweb_dom_last_event_kind();
 		String evType = kind == 1 ? "onInput" : "onClick";
+		String sv = zweb_dom_last_event_str_val();
 		Int iv = zweb_dom_last_event_int_val();
+		String evVal = sv != "" ? sv : (kind == 1 ? "" : "{iv}");
 		return DomEvent(
 			eventType: evType,
 			targetId: targetId,
-			value: "{iv}",
+			value: evVal,
 			relX: zweb_dom_last_event_rel_x(),
 			relY: zweb_dom_last_event_rel_y(),
 		);

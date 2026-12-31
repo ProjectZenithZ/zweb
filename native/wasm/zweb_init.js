@@ -89,10 +89,11 @@
             }
           }
           const intVal = el.tagName === 'INPUT' ? Math.round(Number(el.value) || 0) : 0;
+          const strVal = el.tagName === 'INPUT' ? (el.value || '') : '';
           if (eventQueue.length > 0 && eventQueue[eventQueue.length - 1].targetId === handlerId) {
-            eventQueue[eventQueue.length - 1] = { targetId: handlerId, kind, relX, relY, intVal };
+            eventQueue[eventQueue.length - 1] = { targetId: handlerId, kind, relX, relY, intVal, strVal };
           } else {
-            eventQueue.push({ targetId: handlerId, kind, relX, relY, intVal });
+            eventQueue.push({ targetId: handlerId, kind, relX, relY, intVal, strVal });
           }
         };
         const fn = (e) => {

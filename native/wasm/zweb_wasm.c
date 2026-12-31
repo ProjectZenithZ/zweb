@@ -43,6 +43,15 @@ double zweb_dom_last_event_rel_y(void) {
 int64_t zweb_dom_last_event_int_val(void) {
     return (int64_t)EM_ASM_INT({ return window.__zwebCore ? window.__zwebCore.lastEv.intVal : 0; });
 }
+static char zweb_ev_str_buf[4096];
+const char *zweb_dom_last_event_str_val(void) {
+    int ok = EM_ASM_INT({
+        if (!window.__zwebCore || !window.__zwebCore.lastEv || !window.__zwebCore.lastEv.strVal) return 0;
+        stringToUTF8(window.__zwebCore.lastEv.strVal, $0, $1);
+        return 1;
+    }, zweb_ev_str_buf, (int)sizeof(zweb_ev_str_buf));
+    return ok ? zweb_ev_str_buf : "";
+}
 void zweb_io_open_file_picker(const char *accept) {
     EM_ASM({ if (window.__zwebCore) window.__zwebCore.openFilePicker(UTF8ToString($0)); }, accept);
 }
