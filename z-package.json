@@ -19,8 +19,8 @@
     }
   },
   "dependencies": {
-    "std": "/Users/andrewstein/.zenith/cache/packages/zenith/std/0.1.0",
-    "zreact": "/Users/andrewstein/.zenith/cache/packages/zenith/zreact/0.1.0"
+    "zenith:std": "0.1.0",
+    "zenith:zreact": "0.1.0"
   },
   "commands": {
     "check": {
