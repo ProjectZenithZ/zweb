@@ -20,7 +20,7 @@
     }
   },
   "dependencies": {
-    "zenith:std": "0.1.0",
+    "zenith:std": "0.1.1",
     "zenith:zreact": "0.1.0"
   },
   "commands": {
