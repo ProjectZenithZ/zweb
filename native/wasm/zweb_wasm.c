@@ -110,6 +110,34 @@ void zweb_copy_text(const char *text) {
 void zweb_open_url(const char *url) {
     EM_ASM({ window.open(UTF8ToString($0), '_blank', 'noopener,noreferrer'); }, url);
 }
+static char zweb_storage_buf[8192];
+const char *zweb_storage_get(const char *key) {
+    int ok = EM_ASM_INT({
+        try {
+            var v = window.localStorage.getItem(UTF8ToString($0));
+            if (v === null || v === undefined) return 0;
+            stringToUTF8(String(v), $1, $2);
+            return 1;
+        } catch (e) {
+            return 0;
+        }
+    }, key, zweb_storage_buf, (int)sizeof(zweb_storage_buf));
+    return ok ? zweb_storage_buf : "";
+}
+void zweb_storage_set(const char *key, const char *val) {
+    EM_ASM({
+        try {
+            window.localStorage.setItem(UTF8ToString($0), UTF8ToString($1));
+        } catch (e) {}
+    }, key, val);
+}
+void zweb_storage_remove(const char *key) {
+    EM_ASM({
+        try {
+            window.localStorage.removeItem(UTF8ToString($0));
+        } catch (e) {}
+    }, key);
+}
 void zweb_ui_push(int64_t kind, const char *val, const char *extra) {
     EM_ASM({
         window.__zwebUiQ = window.__zwebUiQ || [];

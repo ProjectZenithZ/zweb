@@ -75,6 +75,15 @@ export native Void zweb_copy_text(String text);
 export native Void zweb_open_url(String url);
 
 @library("zweb_wasm")
+export native String zweb_storage_get(String key);
+
+@library("zweb_wasm")
+export native Void zweb_storage_set(String key, String value);
+
+@library("zweb_wasm")
+export native Void zweb_storage_remove(String key);
+
+@library("zweb_wasm")
 export native Void zweb_ui_push(Int kind, String val, String extra);
 
 @library("zweb_wasm")
@@ -133,6 +142,10 @@ export struct WebHost implements PlatformHost {
 	static Void openUrl(String url) {
 		zweb_open_url(url);
 	}
+
+	static String storageGet(String key) => zweb_storage_get(key);
+	static Void storageSet(String key, String value) { zweb_storage_set(key, value); }
+	static Void storageRemove(String key) { zweb_storage_remove(key); }
 
 	static Void uiPush(Int kind, String val, String extra = "") {
 		zweb_ui_push(kind, val, extra);
