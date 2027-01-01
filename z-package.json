@@ -1,6 +1,7 @@
 {
   "name": "zweb",
   "version": "0.1.1",
+  "description": "Browser (WASM) platform runtime for zreact: DOM host, Canvas 2D, file picker and Cache API.",
   "src": "src",
   "entry": "zweb",
   "platforms": [
