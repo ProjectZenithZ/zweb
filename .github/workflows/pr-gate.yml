@@ -1,0 +1,9 @@
+name: PR Gate
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+jobs:
+  gate:
+    uses: ProjectZenithZ/.github/.github/workflows/pr-gate.yml@main
